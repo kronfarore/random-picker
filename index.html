@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Random</title>
+<meta name="theme-color" content="#2f3dfa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101115);--ink:light-dark(#15161b,#f1f1f4);--mute:light-dark(#5d5f6b,#a4a6b2);--line:light-dark(#e2e3e9,#2b2c35);--soft:light-dark(#f2f3f7,#1a1b22);--stage:light-dark(#2f3dfa,#2a36d8);--acc:#ff5b3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{padding-top:max(14px,env(safe-area-inset-top,0px))}
+h1{font-size:34px;line-height:1.05;font-weight:800;margin:4px 0 12px;letter-spacing:-.02em}
+h2{font-size:18px;margin:0 0 10px;font-weight:800}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.tabs button{height:44px;border:0;border-radius:11px;background:none;font-weight:600;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);font-weight:600;max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.on{background:var(--stage);border-color:var(--stage);color:#fff}
+.chip.add{color:var(--mute)}.chip.add.on{color:#fff}
+.stage{background:var(--stage);color:#fff;border-radius:26px;min-height:max(300px,44vh);display:flex;flex-direction:column;padding:18px 18px 14px;gap:10px}
+.sm{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.sm strong{font-size:18px}.sm span{opacity:.8;font-size:15px}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.out{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px}
+.tok{font-weight:800;font-variant-numeric:tabular-nums;line-height:1;overflow-wrap:anywhere;text-align:center}
+.s1 .tok{font-size:clamp(96px,30vw,190px);letter-spacing:-.04em}
+.s2 .tok{font-size:clamp(40px,11vw,72px);line-height:1.05;letter-spacing:-.02em}
+.s3 .tok,.s4 .tok{background:rgb(255 255 255/.16);border-radius:16px}
+.s3 .tok{font-size:clamp(34px,9vw,52px);padding:12px 18px;min-width:1.9em}
+.s4 .tok{font-size:20px;padding:9px 14px;line-height:1.2}
+.tok.ghost{opacity:.35}
+.pop{animation:pop .32s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--d)*45ms)}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+.grps{display:grid;gap:14px}
+.gl{font-size:14px;opacity:.8;margin-bottom:6px;text-align:center}
+.gx{text-align:center;opacity:.8}
+.empty{text-align:center;font-size:20px;opacity:.9;max-width:28ch;margin:auto}
+.sx{text-align:center;margin:0;font-size:15px;opacity:.9}
+.sb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.pl{font-size:15px;opacity:.9}
+.bar{height:6px;border-radius:3px;background:rgb(255 255 255/.22);overflow:hidden}.bar i{display:block;height:100%;background:#fff;border-radius:3px}
+.sa{display:flex;gap:6px;flex-wrap:wrap}
+.sa button{height:44px;padding:0 14px;border-radius:12px;border:0;background:rgb(255 255 255/.16);color:#fff;font-weight:600}
+.go{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;display:block;width:100%;height:66px;margin:14px 0 6px;border:0;border-radius:20px;background:var(--acc);color:#1d0b05;font-size:24px;font-weight:800;box-shadow:0 10px 26px rgb(255 91 58/.35)}
+.go:active{transform:scale(.98)}
+.panel{border-top:1px solid var(--line);padding:20px 0}
+.ph{display:flex;justify-content:space-between;align-items:center}
+label{display:block;font-size:15px;color:var(--mute);font-weight:600}
+input[type=number],input[type=text],textarea,select{display:block;width:100%;margin-top:6px;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:0 12px;height:48px}
+textarea{height:auto;min-height:170px;padding:10px 12px;line-height:1.45;resize:vertical}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:12px 0}
+.tog{display:flex;gap:12px;align-items:center;color:var(--ink);font-weight:400;min-height:44px;padding:4px 0}
+.tog input{width:22px;height:22px;flex:none;accent-color:var(--stage);margin:0}
+.tog.sub{padding-left:34px}
+.hint{color:var(--mute);font-size:14px;margin:8px 0 0}
+.hint:empty{display:none}
+.btn{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-weight:600}
+label.btn{display:inline-flex;align-items:center;color:var(--ink);cursor:pointer}
+.warn{color:#d4291b;font-weight:600}
+.btn.danger{color:#d4291b}
+.btn.pri{background:var(--stage);border-color:var(--stage);color:#fff}
+.link{border:0;background:none;color:var(--mute);height:44px;padding:0 4px;text-decoration:underline}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pc{padding:6px 10px;border-radius:10px;background:var(--soft);font-size:15px}
+.pc.n{min-width:3em;text-align:center;font-variant-numeric:tabular-nums}
+.pc.x{text-decoration:line-through;color:var(--mute);opacity:.55}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.hist time{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;padding-top:1px}
+.hist li.hint{display:block;border:0}
+.parts{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
+.parts li{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:end}
+.parts select{margin-top:0}
+.parts .rm{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:20px}
+.parts .ps{grid-column:1/-1;font-size:14px;color:var(--mute);margin-top:-4px}
+#status{color:var(--mute);font-size:13px;text-align:center;padding:8px 0 calc(24px + env(safe-area-inset-bottom,0px))}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;z-index:20;max-width:90vw}
+#ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;z-index:30;padding:16px}
+#ov[hidden]{display:none}
+.dlg{background:var(--bg);color:var(--ink);border-radius:20px;padding:20px;max-width:400px;width:100%}
+.dlg p{margin:0 0 4px;font-size:17px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Random</h1>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Generator type">
+    <button role="tab" id="t-num" data-tab="num">Numbers</button>
+    <button role="tab" id="t-list" data-tab="list">Lists</button>
+    <button role="tab" id="t-combo" data-tab="combo">Combos</button>
+  </nav>
+</header>
+<div class="chips" id="gens" aria-label="Saved generators"></div>
+<main id="view"></main>
+<section class="panel" id="backup"><h2>Backup</h2>
+<p class="hint" style="margin:0 0 4px">Everything is saved on this device only. Save a backup file to keep it safe or to move your generators to another phone or computer.</p>
+<div class="acts"><button class="btn" type="button" id="exp">Save backup file</button><label class="btn" id="imp-l" for="imp" tabindex="0">Load backup file</label><input type="file" id="imp" accept=".json,application/json" hidden></div>
+</section>
+<p id="status">Saved on this device</p>
+</div>
+<div id="toast" hidden role="status"></div>
+<div id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="ov-t"><p id="ov-t"></p><div class="acts"><button class="btn" id="ov-no" type="button">Cancel</button><button class="btn pri" id="ov-yes" type="button">OK</button></div></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS='random-picker:';
+const ls={get(k,d){try{const v=localStorage.getItem(LS+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}}};
+const EXH_MAX=10000, HIST_MAX=30;
+
+let gens=ls.get('gens',{});
+const unsynced=new Set(ls.get('uns',[])), dels=new Set(ls.get('dels',[]));
+let tab='num', cur={num:null,list:null,combo:null};
+const draft={};
+let db=null,col=null,live=false,needRender=false;
+
+const uid=()=>{const a=new Uint8Array(8);crypto.getRandomValues(a);return [...a].map(b=>b.toString(16).padStart(2,'0')).join('')};
+const rnd=n=>{if(n<=1)return 0;const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n};
+const pickDistinct=(arr,k)=>{const a=arr.slice();for(let i=0;i<k;i++){const j=i+rnd(a.length-i);[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,k)};
+const toInt=v=>{if(String(v).trim()==='')return null;const n=Math.round(Number(v));return Number.isFinite(n)?Math.max(-1e9,Math.min(1e9,n)):null};
+
+function newDraft(kind){
+  const base={id:uid(),kind,name:'',used:[],hist:[],u:0,draft:true};
+  if(kind==='num')return {...base,min:1,max:100,count:1,unique:true,exhaust:false,auto:false,sort:false};
+  if(kind==='list')return {...base,items:[],count:1,unique:true,exhaust:false,auto:false};
+  return {...base,parts:[]};
+}
+const G=()=>{const id=cur[tab];return id&&gens[id]?gens[id]:(draft[tab]||(draft[tab]=newDraft(tab)))};
+const byKind=k=>Object.values(gens).filter(g=>g.kind===k).sort((a,b)=>(a.c||0)-(b.c||0));
+const range=g=>[Math.min(g.min,g.max),Math.max(g.min,g.max)];
+const canExh=g=>{const[lo,hi]=range(g);return hi-lo+1<=EXH_MAX};
+function entries(g){const seen={};return (g.items||[]).map(t=>t.trim()).filter(Boolean).map(t=>{seen[t]=(seen[t]||0)+1;return {t,k:seen[t]>1?t+'#'+seen[t]:t}})}
+function nameOf(g){
+  if(g.name&&g.name.trim())return g.name.trim();
+  if(g.kind==='num'){const[lo,hi]=range(g);return lo+' to '+hi}
+  if(g.kind==='list'){const e=entries(g);return e.length?e.slice(0,2).map(x=>x.t).join(', ')+(e.length>2?'…':''):'New list'}
+  return 'New combo';
+}
+function summary(g){
+  if(g.kind==='num'){const[lo,hi]=range(g);return `${g.count} from ${lo} to ${hi}`+(g.exhaust&&canExh(g)?' · each once':g.unique&&g.count>1?' · no repeats':'')}
+  if(g.kind==='list'){const n=entries(g).length;return `${g.count} of ${n} item${n===1?'':'s'}`+(g.exhaust?' · each once':g.unique&&g.count>1?' · no repeats':'')}
+  const k=g.parts.filter(id=>gens[id]).length;return `${k} pool${k===1?'':'s'} at once`;
+}
+function pool(g){
+  if(!g.exhaust)return null;
+  if(g.kind==='num'){if(!canExh(g))return null;const[lo,hi]=range(g);const u=new Set(g.used.filter(v=>v>=lo&&v<=hi));return {total:hi-lo+1,left:hi-lo+1-u.size,used:u}}
+  if(g.kind==='list'){const es=entries(g),u=new Set(g.used);return {total:es.length,left:es.filter(e=>!u.has(e.k)).length,used:u,es}}
+  return null;
+}
+
+/* ---------- drawing ---------- */
+function pullGen(g){
+  let note='';
+  if(g.kind==='num'){
+    const[lo,hi]=range(g),size=hi-lo+1,n=g.count;
+    if(g.exhaust&&size<=EXH_MAX){
+      let u=new Set(g.used),avail=[];
+      for(let v=lo;v<=hi;v++)if(!u.has(v))avail.push(v);
+      if(!avail.length&&g.auto){g.used=[];avail=[];for(let v=lo;v<=hi;v++)avail.push(v);note='All had been drawn, so the pool started over'}
+      if(!avail.length)return {empty:true};
+      const k=Math.min(n,avail.length);if(k<n)note=`Only ${k} ${k===1?'was':'were'} left in the pool`;
+      const r=pickDistinct(avail,k);g.used=g.used.concat(r);
+      const keys=r.slice();if(g.sort)r.sort((a,b)=>a-b);return {r,k:keys,note};
+    }
+    let r;
+    if(g.unique){
+      const k=Math.min(n,size);if(k<n)note=`There are only ${size} different numbers in this range`;
+      if(size<=50000){const all=[];for(let v=lo;v<=hi;v++)all.push(v);r=pickDistinct(all,k)}
+      else{const s=new Set();while(s.size<k)s.add(lo+rnd(size));r=[...s]}
+    }else r=Array.from({length:n},()=>lo+rnd(size));
+    if(g.sort)r.sort((a,b)=>a-b);
+    return {r,k:[],note};
+  }
+  const es=entries(g),n=g.count;
+  if(!es.length)return {none:true};
+  if(g.exhaust){
+    let u=new Set(g.used),avail=es.filter(e=>!u.has(e.k));
+    if(!avail.length&&g.auto){g.used=[];avail=es;note='All had been drawn, so the pool started over'}
+    if(!avail.length)return {empty:true};
+    const k=Math.min(n,avail.length);if(k<n)note=`Only ${k} ${k===1?'was':'were'} left in the pool`;
+    const p=pickDistinct(avail,k);g.used=g.used.concat(p.map(e=>e.k));
+    return {r:p.map(e=>e.t),k:p.map(e=>e.k),note};
+  }
+  if(g.unique){const k=Math.min(n,es.length);if(k<n)note=`The list only has ${es.length} item${es.length===1?'':'s'}`;return {r:pickDistinct(es,k).map(e=>e.t),k:[],note}}
+  return {r:Array.from({length:n},()=>es[rnd(es.length)].t),k:[],note};
+}
+function removeKeys(g,keys){const u=g.used.slice();for(const k of keys||[]){const i=u.lastIndexOf(k);if(i>=0)u.splice(i,1)}g.used=u}
+function addHist(g,e){g.hist=[e,...(g.hist||[])].slice(0,HIST_MAX)}
+
+function doPull(){
+  const g=G(),t=Date.now();
+  if(g.kind==='combo'){
+    const parts=[];
+    for(const id of g.parts){
+      const c=gens[id];if(!c)continue;
+      const res=pullGen(c);
+      parts.push({g:id,n:nameOf(c),r:res.r||[],k:res.k||[],x:res.empty?'All drawn — reset this pool':res.none?'No items in this list':res.note||''});
+      if(c.exhaust)touch(c);
+    }
+    if(!parts.length){toast('Add a pool to this combo first');return}
+    addHist(g,{t,p:parts});
+  }else{
+    const p=pool(g);
+    if(p&&p.left===0&&!g.auto){resetPool(g);return}
+    const res=pullGen(g);
+    if(res.none){toast('Add some items first');$('#l-items')?.focus();return}
+    if(res.empty){resetPool(g);return}
+    addHist(g,{t,r:res.r,k:res.k,x:res.note});
+  }
+  commit(g);renderStage(true);renderPool();renderHist();renderParts();
+}
+async function resetPool(g){
+  const p=pool(g);
+  if(!(await ask(`Put all ${p?p.total:''} back in the pool and start over?`,'Start over')))return;
+  g.used=[];commit(g);renderStage();renderPool();
+}
+function undo(){
+  const g=G(),e=g.hist&&g.hist[0];if(!e)return;
+  g.hist=g.hist.slice(1);
+  if(e.p){for(const x of e.p){const c=gens[x.g];if(c&&x.k&&x.k.length){removeKeys(c,x.k);touch(c)}}}
+  else removeKeys(g,e.k);
+  commit(g);renderStage();renderPool();renderHist();renderParts();
+  toast(e.k&&e.k.length||e.p?'Last pull undone, drawn ones are back in the pool':'Last pull undone');
+}
+
+/* ---------- saving ---------- */
+const pend=new Set(),busy=new Set();let ft;
+function saveLocal(){ls.set('gens',gens);ls.set('uns',[...unsynced]);ls.set('dels',[...dels])}
+function queue(id){saveLocal()}
+function touch(g){g.u=Date.now();queue(g.id)}
+function commit(g){
+  g.u=Date.now();
+  if(g.draft){delete g.draft;g.c=g.u;gens[g.id]=g;cur[tab]=g.id;draft[tab]=null;remember();renderChips();renderFoot()}
+  else renderChips();
+  queue(g.id);
+}
+async function flush(){
+  if(!db||!live)return;
+  for(const id of [...pend]){
+    if(busy.has(id))continue;
+    pend.delete(id);busy.add(id);
+    const ref=db.doc(col+'/'+id);
+    try{
+      if(dels.has(id)){await ref.delete();dels.delete(id)}
+      else if(gens[id])await ref.set(JSON.parse(JSON.stringify(gens[id])));
+      if(!pend.has(id))unsynced.delete(id);
+      saveLocal();setStatus('ok');
+    }catch(e){setStatus('err')}
+    busy.delete(id);
+  }
+  if(pend.size){clearTimeout(ft);ft=setTimeout(flush,600)}
+}
+function setStatus(s){$('#status').textContent={local:'Saved in this browser',sync:'Saving…',ok:'Saved to your Claude account, on every device',err:'Couldn’t reach your account just now, kept in this browser',wait:'Connecting to your account…'}[s]}
+function merge(snap){
+  const server=!(snap.metadata&&snap.metadata.fromCache);
+  if(!server&&!snap.docs.length)return;
+  const remote={};for(const d of snap.docs)remote[d.id]=JSON.parse(JSON.stringify(d.data()));
+  const next={},mine=id=>pend.has(id)||busy.has(id)||unsynced.has(id);
+  for(const id in remote){
+    if(dels.has(id)){pend.add(id);continue}
+    const l=gens[id];
+    if(l&&mine(id)&&(l.u||0)>=(remote[id].u||0))next[id]=l;
+    else{next[id]={...remote[id],id};if(!pend.has(id)&&!busy.has(id))unsynced.delete(id)}
+  }
+  for(const id in gens)if(!(id in remote)&&mine(id))next[id]=gens[id];
+  gens=next;saveLocal();
+  if(server&&!live){live=true;for(const id of unsynced)pend.add(id);for(const id of dels)pend.add(id);setStatus(pend.size?'sync':'ok');flush()}
+  renderChips();
+  if($('#view').contains(document.activeElement)&&document.activeElement.matches('input,textarea,select'))needRender=true;
+  else renderView();
+}
+function connect(){
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+  let ok=false;
+  try{localStorage.setItem(LS+'test','1');ok=localStorage.getItem(LS+'test')==='1';localStorage.removeItem(LS+'test')}catch(e){}
+  const s=$('#status');
+  if(ok){s.textContent='Saved on this device. Works without internet.';try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+  else{s.className='warn';s.textContent='This browser isn’t letting the app save. Your generators will be lost when you close it, so open the file in Chrome instead, or save a backup file before closing.'}
+}
+/* ---------- backup ---------- */
+function stamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+$('#exp').addEventListener('click',()=>{
+  const data=JSON.stringify({app:'random-picker',v:1,saved:Date.now(),gens},null,1);
+  try{
+    const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download='random-backup-'+stamp()+'.json';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),5000);toast('Backup file saved to your downloads');
+  }catch(e){toast('Couldn’t save the file here')}
+});
+$('#imp-l').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#imp').click()}});
+$('#imp').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  let b;try{b=JSON.parse(await f.text())}catch(err){toast('That file isn’t a Random backup');return}
+  const inc=b&&b.app==='random-picker'&&b.gens&&typeof b.gens==='object'?Object.values(b.gens).filter(g=>g&&g.id&&['num','list','combo'].includes(g.kind)):null;
+  if(!inc||!inc.length){toast('That file has no generators in it');return}
+  const n=inc.length,upd=inc.filter(g=>gens[g.id]).length;
+  if(!(await ask(`Load ${n} generator${n===1?'':'s'} from this backup?`+(upd?` ${upd} already here will be replaced by the backup’s copy.`:'')+' Other generators on this device stay.','Load backup')))return;
+  for(const g of inc){gens[g.id]={...g,used:Array.isArray(g.used)?g.used:[],hist:Array.isArray(g.hist)?g.hist:[],parts:g.kind==='combo'?(Array.isArray(g.parts)?g.parts:[]):g.parts}}
+  for(const k of ['num','list','combo'])if(!cur[k]||!gens[cur[k]]){const f=inc.find(g=>g.kind===k);if(f)cur[k]=f.id}
+  remember();saveLocal();renderAll();toast(`Loaded ${n} generator${n===1?'':'s'}`);
+});
+
+/* ---------- ui helpers ---------- */
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+function ask(text,ok){
+  return new Promise(res=>{
+    $('#ov-t').textContent=text;$('#ov-yes').textContent=ok||'OK';$('#ov').hidden=false;$('#ov-yes').focus();
+    const done=v=>{$('#ov').hidden=true;$('#ov-yes').onclick=$('#ov-no').onclick=null;res(v)};
+    $('#ov-yes').onclick=()=>done(true);$('#ov-no').onclick=()=>done(false);
+  });
+}
+function fmt(t){
+  const d=new Date(t),now=new Date(),hm=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  return d.toDateString()===now.toDateString()?hm:d.toLocaleDateString([],{month:'short',day:'numeric'});
+}
+function tokens(arr,anim,small){
+  const n=arr.length,L=Math.max(...arr.map(x=>String(x).length));
+  const s=n===1&&!small?(L<=4?'s1':'s2'):(n<=6&&L<=4?'s3':'s4');
+  return `<div class="out ${s}">${arr.map((x,i)=>`<span class="tok${anim?' pop':''}" style="--d:${i}">${esc(x)}</span>`).join('')}</div>`;
+}
+function remember(){ls.set('ui',{tab,cur})}
+
+/* ---------- rendering ---------- */
+function renderTabs(){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab))}
+function renderChips(){
+  const c=cur[tab]&&gens[cur[tab]]?cur[tab]:null;
+  $('#gens').innerHTML=byKind(tab).map(g=>`<button class="chip${g.id===c?' on':''}" data-g="${esc(g.id)}">${esc(nameOf(g))}</button>`).join('')+`<button class="chip add${c?'':' on'}" data-g="">+ New</button>`;
+}
+function renderStage(anim){
+  const g=G(),h=g.hist&&g.hist[0],p=pool(g);
+  let body;
+  if(g.kind==='list'&&!entries(g).length)body='<div class="empty">Add items below, one per line, then pull</div>';
+  else if(g.kind==='combo'&&!g.parts.some(id=>gens[id]))body='<div class="empty">Add saved number and list generators below to pull from all of them at once</div>';
+  else if(!h)body='<div class="out s1"><span class="tok ghost">?</span></div>';
+  else if(h.p)body=`<div class="grps">${h.p.map(x=>`<div class="grp"><div class="gl">${esc(x.n)}</div>${x.r.length?tokens(x.r,anim,true):`<div class="gx">${esc(x.x||'Nothing drawn')}</div>`}${x.r.length&&x.x?`<p class="sx">${esc(x.x)}</p>`:''}</div>`).join('')}</div>`;
+  else body=tokens(h.r,anim)+(h.x?`<p class="sx">${esc(h.x)}</p>`:'');
+  const anyUsed=g.kind==='combo'&&g.parts.some(id=>gens[id]&&gens[id].exhaust&&gens[id].used.length);
+  $('#stage').innerHTML=`<div class="sm"><strong>${esc(nameOf(g))}</strong><span>${esc(summary(g))}</span></div>
+  <div class="body">${body}</div>
+  ${p&&p.total?`<div class="bar" aria-hidden="true"><i style="width:${(p.left/p.total*100).toFixed(1)}%"></i></div>`:''}
+  <div class="sb"><span class="pl">${p&&p.total?`${p.left} of ${p.total} left in the pool`:''}</span><span class="sa">${h?'<button data-act="copy" type="button">Copy</button><button data-act="undo" type="button">Undo</button>':''}${p&&p.left<p.total?'<button data-act="reset" type="button">Reset pool</button>':''}${anyUsed?'<button data-act="resetall" type="button">Reset pools</button>':''}</span></div>`;
+  $('#go').textContent=p&&p.total&&p.left===0&&!g.auto?'Start over':'Pull';
+}
+function renderPool(){
+  const g=G(),p=pool(g),el=$('#poolp');if(!el)return;
+  if(!p||!p.total){el.hidden=true;el.innerHTML='';return}
+  let cells='';
+  if(g.kind==='list')cells=p.es.map(e=>`<span class="pc${p.used.has(e.k)?' x':''}">${esc(e.t)}</span>`).join('');
+  else if(p.total<=500){const[lo,hi]=range(g);for(let v=lo;v<=hi;v++)cells+=`<span class="pc n${p.used.has(v)?' x':''}">${v}</span>`}
+  el.hidden=false;
+  el.innerHTML=`<h2>Pool</h2><p class="hint">${p.left} of ${p.total} still to draw. Crossed-out ones have been drawn.</p>${cells?`<div class="pool">${cells}</div>`:''}`;
+}
+function renderHist(){
+  const h=G().hist||[];
+  $('#hist').innerHTML=h.length?h.map(e=>`<li><time>${esc(fmt(e.t))}</time><span>${esc(e.p?e.p.map(x=>x.n+': '+(x.r.join(', ')||x.x)).join(' · '):e.r.join(', '))}</span></li>`).join(''):'<li class="hint">Nothing pulled yet</li>';
+  $('#clr').hidden=!h.length;
+}
+function renderParts(){
+  const g=G(),el=$('#parts');if(!el||g.kind!=='combo')return;
+  const opts=[...byKind('num'),...byKind('list')];
+  if(!opts.length){el.innerHTML='<li class="hint">Save a number or list generator first, then add it here.</li>';$('#addp').hidden=true;return}
+  $('#addp').hidden=false;
+  el.innerHTML=g.parts.map((id,i)=>{
+    const c=gens[id],p=c&&pool(c);
+    return `<li><label for="p-${i}">Pool ${i+1}<select id="p-${i}" data-i="${i}">${c?'':'<option value="">(deleted)</option>'}${opts.map(o=>`<option value="${esc(o.id)}"${o.id===id?' selected':''}>${esc((o.kind==='num'?'Numbers: ':'List: ')+nameOf(o))}</option>`).join('')}</select></label><button class="rm" type="button" data-rm="${i}" aria-label="Remove pool ${i+1}">×</button>${c?`<span class="ps">${esc(summary(c))}${p&&p.total?` · ${p.left} of ${p.total} left`:''}</span>`:''}</li>`;
+  }).join('')||'<li class="hint">No pools yet.</li>';
+}
+function rulesHTML(g){
+  const chk=(id,v,txt,cls)=>`<label class="tog${cls?' '+cls:''}" id="${id}-w"><input type="checkbox" id="${id}"${v?' checked':''}><span>${txt}</span></label>`;
+  if(g.kind==='num')return `<section class="panel"><h2>Rules</h2>
+    <div class="row3"><label>From<input type="number" id="n-min" value="${g.min}"></label><label>To<input type="number" id="n-max" value="${g.max}"></label><label>How many<input type="number" id="n-count" min="1" max="500" value="${g.count}"></label></div>
+    ${chk('n-unique',g.unique,'No duplicates within one pull')}
+    ${chk('n-exhaust',g.exhaust,'Draw each number only once until all have been drawn')}
+    ${chk('n-auto',g.auto,'Start over automatically when all are drawn','sub')}
+    ${chk('n-sort',g.sort,'Sort results from low to high')}
+    <p class="hint" id="n-hint"></p></section>`;
+  if(g.kind==='list')return `<section class="panel"><h2>Items</h2>
+    <label for="l-items">One item per line</label><textarea id="l-items" rows="7" placeholder="Pizza&#10;Sushi&#10;Tacos&#10;Curry">${esc((g.items||[]).join('\n'))}</textarea>
+    <p class="hint" id="l-hint"></p>
+    <div class="row2"><label>How many to pull<input type="number" id="l-count" min="1" max="500" value="${g.count}"></label></div>
+    ${chk('l-unique',g.unique,'Never the same item twice in one pull')}
+    ${chk('l-exhaust',g.exhaust,'Draw each item only once until all have been drawn')}
+    ${chk('l-auto',g.auto,'Start over automatically when all are drawn','sub')}</section>`;
+  return `<section class="panel"><h2>Pools in this combo</h2><ul class="parts" id="parts"></ul>
+    <button class="btn" id="addp" type="button">Add a pool</button>
+    <p class="hint">Every pull draws from each pool with that generator’s own rules. Draw-once pools share their progress with the generator itself.</p></section>`;
+}
+function renderHints(){
+  const g=G();
+  if(g.kind==='num'){
+    const[lo,hi]=range(g),size=hi-lo+1,m=[];
+    if(g.exhaust&&!canExh(g))m.push(`Draw-once works for ranges of up to ${EXH_MAX.toLocaleString()} numbers.`);
+    else if(g.unique&&!g.exhaust&&g.count>size)m.push(`Only ${size} different numbers fit in this range.`);
+    $('#n-hint').textContent=m.join(' ');$('#n-auto-w').hidden=!g.exhaust;
+  }else if(g.kind==='list'){
+    const n=entries(g).length;$('#l-hint').textContent=n?`${n} item${n===1?'':'s'}`:'';$('#l-auto-w').hidden=!g.exhaust;
+  }
+}
+function renderFoot(){
+  const g=G(),f=$('#foot');if(!f)return;
+  f.innerHTML=`<h2>Generator</h2><label>Name<input type="text" id="g-name" value="${esc(g.name||'')}" placeholder="${esc(nameOf({...g,name:''}))}" autocomplete="off"></label>
+  <div class="acts">${g.draft?'<span class="hint">Saved automatically once you pull or change a rule.</span>':'<button class="btn" type="button" data-act="dup">Duplicate</button><button class="btn danger" type="button" data-act="del">Delete</button>'}</div>`;
+}
+function renderView(){
+  needRender=false;
+  const g=G();
+  $('#view').innerHTML=`<section class="stage" id="stage" aria-live="polite"></section>
+  <button id="go" class="go" type="button">Pull</button>
+  ${rulesHTML(g)}
+  <section class="panel" id="poolp" hidden></section>
+  <section class="panel"><div class="ph"><h2>History</h2><button class="link" id="clr" type="button">Clear</button></div><ol class="hist" id="hist"></ol></section>
+  <section class="panel" id="foot"></section>`;
+  renderStage();renderParts();renderPool();renderHist();renderHints();renderFoot();
+}
+function renderAll(){renderTabs();renderChips();renderView()}
+
+/* ---------- events ---------- */
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;remember();renderAll();scrollTo(0,0)});
+$('#gens').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;cur[tab]=b.dataset.g||null;if(!b.dataset.g)draft[tab]=null;remember();renderChips();renderView()});
+const V=$('#view');
+V.addEventListener('focusout',()=>setTimeout(()=>{if(needRender&&!V.contains(document.activeElement))renderView()},0));
+function onField(e){
+  const el=e.target,id=el.id,g=G();let v=el.type==='checkbox'?el.checked:el.value;
+  const num=k=>{const n=toInt(v);if(n!==null)g[k]=n;return n!==null};
+  const cnt=()=>{const n=toInt(v);if(n!==null&&n>=1)g.count=Math.min(500,n);return n!==null&&n>=1};
+  let ok=true;
+  switch(id){
+    case 'n-min':ok=num('min');break;case 'n-max':ok=num('max');break;
+    case 'n-count':case 'l-count':ok=cnt();break;
+    case 'n-unique':case 'l-unique':g.unique=v;break;
+    case 'n-exhaust':case 'l-exhaust':g.exhaust=v;break;
+    case 'n-auto':case 'l-auto':g.auto=v;break;
+    case 'n-sort':g.sort=v;break;
+    case 'l-items':g.items=v.split('\n');break;
+    case 'g-name':g.name=v.slice(0,60);break;
+    default:
+      if(el.dataset.i!==undefined){g.parts[+el.dataset.i]=v;commit(g);renderParts();renderStage();return}
+      return;
+  }
+  if(!ok)return;
+  commit(g);renderStage();renderPool();renderHints();
+}
+V.addEventListener('input',e=>{if(e.target.type!=='checkbox'&&e.target.tagName!=='SELECT')onField(e)});
+V.addEventListener('change',e=>{if(e.target.type==='checkbox'||e.target.tagName==='SELECT')onField(e)});
+V.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const g=G(),act=b.dataset.act;
+  if(b.id==='go')return doPull();
+  if(b.id==='clr'){if(await ask('Clear the history of this generator? The pool stays as it is.','Clear')){g.hist=[];commit(g);renderStage();renderHist()}return}
+  if(b.id==='addp'){const opts=[...byKind('num'),...byKind('list')];const pick=opts.find(o=>!g.parts.includes(o.id))||opts[0];if(pick){g.parts=[...g.parts,pick.id];commit(g);renderParts();renderStage()}return}
+  if(b.dataset.rm!==undefined){g.parts=g.parts.filter((_,i)=>i!==+b.dataset.rm);commit(g);renderParts();renderStage();return}
+  if(act==='copy'){
+    const h=g.hist[0];if(!h)return;
+    const text=h.p?h.p.map(x=>x.n+': '+(x.r.join(', ')||x.x)).join('\n'):h.r.join(', ');
+    try{await navigator.clipboard.writeText(text);toast('Copied')}catch(err){toast('Copying isn’t allowed here')}
+    return;
+  }
+  if(act==='undo')return undo();
+  if(act==='reset')return resetPool(g);
+  if(act==='resetall'){
+    if(!(await ask('Put everything back in every draw-once pool of this combo?','Reset pools')))return;
+    for(const id of g.parts){const c=gens[id];if(c&&c.used.length){c.used=[];touch(c)}}
+    renderStage();renderParts();return;
+  }
+  if(act==='dup'){
+    const c=JSON.parse(JSON.stringify(g));c.id=uid();c.name=nameOf(g)+' copy';c.used=[];c.hist=[];c.c=c.u=Date.now();
+    gens[c.id]=c;cur[tab]=c.id;remember();queue(c.id);renderChips();renderView();toast('Duplicated');return;
+  }
+  if(act==='del'){
+    if(!(await ask(`Delete “${nameOf(g)}” and its history?`,'Delete')))return;
+    delete gens[g.id];dels.add(g.id);queue(g.id);
+    for(const c of byKind('combo'))if(c.parts.includes(g.id)){c.parts=c.parts.filter(x=>x!==g.id);touch(c)}
+    cur[tab]=null;remember();renderChips();renderView();
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)$('#ov-no').click()});
+
+/* ---------- start ---------- */
+function start(d){
+  const ui=(d&&d.tab)?d:ls.get('ui',{});
+  if(ui.tab&&['num','list','combo'].includes(ui.tab))tab=ui.tab;
+  if(ui.cur)cur={...cur,...ui.cur};
+  renderAll();connect();
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({tab,cur}));
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+}
+</script>
+</body>
+</html>
